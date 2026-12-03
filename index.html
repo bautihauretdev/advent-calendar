@@ -103,7 +103,7 @@ h2{font-family:'Great Vibes',cursive;font-weight:400;font-size:2.5rem;line-heigh
    ★★★  CONFIGURACIÓN — EDITA SOLO ESTE BLOQUE  ★★★
    ===================================================================== */
 
-const MODO_PRUEBA = false;   // true = abre TODOS los días (para probar). Déjalo en false al enviarlo.
+const MODO_PRUEBA = true;   // true = abre TODOS los días (para probar). Déjalo en false al enviarlo.
 const ANIO = 2026;           // los días se abren del 1 al 25 de diciembre de este año
 
 const CONFIG = {
@@ -121,16 +121,19 @@ const CONFIG = {
 const DIAS = [
 /*1  Mar*/ {tipo:"nota",emoji:"💌",titulo:"Empieza la cuenta",texto:"Hoy comienza nuestro calendario: 25 días, 25 sorpresas y un solo motivo: vos. Gracias por ser mi lugar favorito en el mundo."},
 /*2  Mié*/ {tipo:"cancion",emoji:"🎶",titulo:"La canción que me recuerda siempre a vos",texto:"Cada vez que suena, pienso en vos. Es NUESTRA canción",enlace:"https://www.youtube.com/watch?v=vGJTaP6anOU&list=RDvGJTaP6anOU&start_radio=1",boton:"Escuchar la canción"},
-/*3  Jue*/ {tipo:"rasca",emoji:"🎟️",titulo:"Rasca y gana",texto:"Raspa la tarjeta con el dedo (o el cursor) y descubri tu premio de hoy.",premios:["Un beso de los largos 💋","Un abrazo sin prisa 🤗","Un mimo a tu elección ✨"]},
+/*3  Jue*/ {tipo:"rasca",emoji:"🎟️",titulo:"Rasca y gana",texto:"Raspa la tarjeta con el dedo (o el cursor) y descubri tu premio de hoy.",premios:["Un beso de los largos 💋","Un mimo a tu elección ✨","Un abrazo sin prisa y un snack a elección 🤗"]},
 /*4  Vie*/ {tipo:"nota",emoji:"🍫",titulo:"Una golosina a eleccion",texto:"Hoy el día es dulce. Esta promesa vale por una golosina a eleccion que llegará a tus manos muy pronto."},
 /*5  Sáb*/ {tipo:"vale",emoji:"🥐",titulo:"Desayuno de sábado",texto:"Hoy te toca desayunar en la cama (si queres)",vale:"Un desayuno preparado por mí"},
 /*6  Dom*/ {tipo:"nota",emoji:"📸",titulo:"Foto con historia",texto:"Esta foto cuenta algo que nunca voy a olvidar: Nuestra primera foto juntitoss Estaba muy nervioso ese dia. Queria que digas si de una."},
-/*7  Lun*/ {tipo:"quiz",emoji:"🧠",titulo:"¿Cuánto nos conocemos?",texto:"Cinco preguntas sobre nosotros. ¡A ver cuántas aciertas!",preguntas:[
-  {p:"¿Dónde fue nuestra primera cita?",o:["[La Plaza]","[El Colegio]","[Unicenter]"],c:1},
-  {p:"¿Cuál es mi comida favorita?",o:["[Tarta de choclo]","[ Asado]","[Hamburguesa]"],c:1},
-  {p:"¿Qué día es nuestro aniversario?",o:["[14 de abril]","[11 de agosto]","[11 de Noviembre]"],c:3},
-  {p:"¿Cuál es nuestra juego favorito?",o:["[Los Sims 4]","[Hogwarts Legacy]","[Minecraft]"],c:3},
-  {p:"¿Adónde soñamos viajar juntos?",o:["[Opción A]","[Opción B]","[Opción C]"],c:1}]},
+/*7  Lun*/ {tipo:"quiz",emoji:"🧠",titulo:"¿Cuánto nos conocemos?",texto:"{n} preguntas sobre nosotros. ¡A ver cuántas aciertas!",
+  // {n} se reemplaza solo por la cantidad de preguntas: puedes agregar o quitar preguntas sin tocar nada más.
+  // c = posición de la respuesta correcta, contando desde 0:  0 = A, 1 = B, 2 = C, 3 = D.
+  // Si varias son correctas, usa una lista: c:[0,1,2]
+  preguntas:[
+  {p:"¿Dónde fue nuestra primera cita?",o:["[La Plaza]","[El Colegio]","[Unicenter]"],c:0},
+  {p:"¿Cuál es mi comida favorita?",o:["[Tarta de choclo]","[Asado]","[Hamburguesa]"],c:0},
+  {p:"¿Qué día es nuestro aniversario?",o:["[14 de abril]","[11 de agosto]","[11 de noviembre]"],c:2},
+  {p:"¿Cuál es nuestro juego favorito?",o:["[Los Sims 4]","[Hogwarts Legacy]","[Minecraft]"],c:2}]},
 /*8  Mar*/ {tipo:"desafio",emoji:"👔",titulo:"Desafío: elige mi outfit",texto:"Hoy vos decides cómo me visto. Sin protestas y con foto de recuerdo de cada prenda."},
 /*9  Mié*/ {tipo:"razones",emoji:"💖",titulo:"10 razones por las que te amo",texto:"Toca cada número para descubrir una razón.",razones:["Tu risa, que ilumina cualquier lugar.","Cómo me cuidas sin que te lo pida.","Tu forma de mirar el mundo.","Lo bien que me hacen tus abrazos.","Tu paciencia conmigo.","Lo valiente que sos.","Cómo convertis lo simple en especial.","Tus ocurrencias a deshoras.","Lo que soy cuando estoy con vos.","Que seas vos, simplemente."]},
 /*10 Jue*/ {tipo:"nota",emoji:"📸",titulo:"Foto con historia",texto:"Otro recuerdo que guardo con cariño: [ESCRIBE LA ANÉCDOTA]."},
@@ -211,7 +214,8 @@ function cuerpo(d,s){
   const foto=s.foto||"fotos/dia"+d+".jpg";
   let h='<div class="foto"><img src="'+esc(foto)+'" alt="" onerror="this.parentNode.classList.add(\'vacia\')"><span>📷 Aquí va tu foto<br>'+esc(foto)+'</span></div>';
   h+='<div class="et">'+fechaDia(d)+'</div><h2>'+esc(s.titulo)+'</h2>';
-  h+=s.tipo==="carta"?'<p style="text-align:left">'+esc(s.texto)+'</p>':'<p>'+esc(s.texto)+'</p>';
+  const tx=s.tipo==="quiz"?s.texto.replace("{n}",s.preguntas.length):s.texto;
+  h+=s.tipo==="carta"?'<p style="text-align:left">'+esc(tx)+'</p>':'<p>'+esc(tx)+'</p>';
   if(s.vale)h+='<div class="vale"><b>Vale por</b><span>'+esc(s.vale)+'</span></div>';
   if(s.tipo==="rasca")h+='<div class="rasca"><span class="premio"></span><canvas></canvas></div>';
   if(s.tipo==="quiz")h+='<div id="quiz"></div>';
@@ -246,7 +250,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#fondo").classLi
 /* ---------- Minijuegos ---------- */
 function rasca(s,box,d){
   const rs=box.querySelector(".rasca"),cv=rs.querySelector("canvas");
-  let p=gets("p"+d);if(!p){p=s.premios[Math.floor(Math.random()*s.premios.length)];sets("p"+d,p)}
+  let i=parseInt(gets("pi"+d),10);if(!(i>=0&&i<s.premios.length)){i=Math.floor(Math.random()*s.premios.length);sets("pi"+d,i)}const p=s.premios[i];
   rs.querySelector(".premio").textContent=p;
   const w=cv.width=rs.clientWidth,h=cv.height=rs.clientHeight,x=cv.getContext("2d");
   const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,"#e6b95f");g.addColorStop(.5,"#f6dc9b");g.addColorStop(1,"#d99a3c");
@@ -270,7 +274,7 @@ function quiz(s,box){
     const p=s.preguntas[i];
     q.innerHTML='<div class="et">Pregunta '+(i+1)+' de '+N+'</div><p class="q">'+esc(p.p)+'</p>'+p.o.map((o,k)=>'<button class="opt" data-k="'+k+'">'+esc(o)+'</button>').join("");
     const bs=q.querySelectorAll(".opt");
-    bs.forEach(b=>b.onclick=()=>{const ok=+b.dataset.k===p.c;b.classList.add(ok?"ok":"mal");bs[p.c].classList.add("ok");bs.forEach(x=>x.disabled=true);if(ok)pts++;setTimeout(()=>{i++;paso()},950)});
+    bs.forEach(b=>b.onclick=()=>{const cs=[].concat(p.c),ok=cs.includes(+b.dataset.k);b.classList.add(ok?"ok":"mal");cs.forEach(k=>bs[k]&&bs[k].classList.add("ok"));bs.forEach(x=>x.disabled=true);if(ok)pts++;setTimeout(()=>{i++;paso()},950)});
   })();
 }
 function razones(s,box){box.querySelectorAll(".rz").forEach(b=>b.onclick=()=>{b.textContent="💗 "+s.razones[+b.dataset.i];b.classList.add("abierta")})}
